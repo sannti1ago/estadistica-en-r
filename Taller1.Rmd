@@ -1,0 +1,92 @@
+---
+title: "Estadística Descriptiva - Taller 1"
+author: "Santiago Gaitan / Santiago Peña"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Base de datos utilizada
+
+Se seleccionó el conjunto de datos **iris**, incluido por defecto en R.  
+Este dataset contiene 150 observaciones de tres especies de flores y permite trabajar con variables cualitativas y cuantitativas.
+
+```{r}
+data(iris)
+
+# Exportar la base de datos para entregarla
+write.csv(iris, "base_datos_iris.csv", row.names = FALSE)
+
+head(iris)
+```
+
+# Punto 1. Descripción de variables
+
+| Variable | Descripción |
+|----------|------------|
+| Species | Especie de flor (setosa, versicolor, virginica) |
+| Sepal.Length | Longitud del sépalo en centímetros |
+| Petal.Length | Longitud del pétalo en centímetros |
+
+# Punto 2. Clasificación de variables
+
+| Variable | Tipo de variable | Nivel de medición | Justificación |
+|----------|------------------|-------------------|--------------|
+| Species | Cualitativa nominal | Nominal | Representa categorías sin orden entre ellas |
+| Sepal.Length | Cuantitativa continua | Razón | Es una medida numérica con cero absoluto y permite comparaciones de proporción |
+| Petal.Length | Cuantitativa continua | Razón | Es una medida numérica con cero absoluto y permite comparaciones de proporción |
+
+# Punto 3. Construcción de gráficos
+
+## 1. Diagrama de barras (Species)
+
+```{r}
+barplot(table(iris$Species),
+        col = "lightblue",
+        main = "Frecuencia por especie",
+        xlab = "Especie",
+        ylab = "Frecuencia")
+```
+
+## 2. Gráfico circular (Species)
+
+```{r}
+pie(table(iris$Species),
+    col = rainbow(3),
+    main = "Proporción de especies")
+```
+
+## 3. Histograma (Sepal.Length)
+
+```{r}
+hist(iris$Sepal.Length,
+     col = "lightgreen",
+     main = "Distribución de la longitud del sépalo",
+     xlab = "Longitud del sépalo (cm)",
+     ylab = "Frecuencia")
+```
+
+## 4. Diagrama de caja (Petal.Length)
+
+```{r}
+boxplot(iris$Petal.Length,
+        col = "lightcoral",
+        main = "Diagrama de caja de la longitud del pétalo",
+        ylab = "Longitud del pétalo (cm)")
+```
+
+# Punto 4. Interpretación de gráficos
+
+**Diagrama de barras:**  
+El gráfico muestra que las tres especies tienen la misma frecuencia (50 observaciones cada una), lo que indica que el conjunto de datos está balanceado.
+
+**Gráfico circular:**  
+Se observa que cada especie representa aproximadamente un tercio del total de observaciones.
+
+**Histograma:**  
+La mayoría de las flores presenta una longitud de sépalo entre 5 y 7 cm, mostrando una distribución relativamente concentrada en ese rango.
+
+**Diagrama de caja:**  
+El gráfico permite visualizar la mediana y la dispersión de la longitud del pétalo, mostrando variabilidad en las mediciones y posibles valores extremos.

@@ -1,0 +1,141 @@
+---
+title: "Taller 2 - Estadística Descriptiva"
+author: "Nombre del estudiante"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(gapminder)
+library(dplyr)
+library(ggplot2)
+```
+
+# Introducción
+
+En este taller se analizan medidas de tendencia central, variabilidad y posición utilizando el conjunto de datos gapminder para los años 1997 y 2002.
+
+# Parte I: Tendencia Central
+
+```{r}
+data_97 <- gapminder %>% filter(year == 1997)
+data_02 <- gapminder %>% filter(year == 2002)
+
+mode_fun <- function(x) {
+  ux <- unique(x)
+  ux[which.max(tabulate(match(x, ux)))]
+}
+
+summary_97 <- data_97 %>%
+  summarise(
+    media_lifeExp = mean(lifeExp),
+    mediana_lifeExp = median(lifeExp),
+    moda_lifeExp = mode_fun(round(lifeExp,1)),
+    media_gdp = mean(gdpPercap),
+    mediana_gdp = median(gdpPercap),
+    moda_gdp = mode_fun(round(gdpPercap,0))
+  )
+
+summary_02 <- data_02 %>%
+  summarise(
+    media_lifeExp = mean(lifeExp),
+    mediana_lifeExp = median(lifeExp),
+    moda_lifeExp = mode_fun(round(lifeExp,1)),
+    media_gdp = mean(gdpPercap),
+    mediana_gdp = median(gdpPercap),
+    moda_gdp = mode_fun(round(gdpPercap,0))
+  )
+
+summary_97
+summary_02
+```
+
+## Interpretación
+
+La variable lifeExp presenta una distribución más simétrica, mientras que gdpPercap presenta sesgo positivo. Por ello, la mediana es más representativa.
+
+# Variabilidad
+
+```{r}
+var_97 <- data_97 %>%
+  summarise(
+    sd_lifeExp = sd(lifeExp),
+    sd_gdp = sd(gdpPercap)
+  )
+
+var_02 <- data_02 %>%
+  summarise(
+    sd_lifeExp = sd(lifeExp),
+    sd_gdp = sd(gdpPercap)
+  )
+
+var_97
+var_02
+```
+
+## Interpretación
+
+El PIB per cápita tiene mayor dispersión, reflejando desigualdad económica.
+
+# Medidas de Posición
+
+```{r}
+quantile(data_97$lifeExp, probs = c(0.25,0.5,0.75))
+quantile(data_97$gdpPercap, probs = c(0.25,0.5,0.75))
+
+quantile(data_02$lifeExp, probs = c(0.25,0.5,0.75))
+quantile(data_02$gdpPercap, probs = c(0.25,0.5,0.75))
+```
+
+## Interpretación
+
+El percentil 90 muestra el límite superior donde se encuentra el 90% de los países.
+
+# Boxplot
+
+```{r}
+ggplot(gapminder %>% filter(year %in% c(1997,2002)),
+       aes(x = factor(year), y = lifeExp)) +
+  geom_boxplot()
+
+ggplot(gapminder %>% filter(year %in% c(1997,2002)),
+       aes(x = factor(year), y = gdpPercap)) +
+  geom_boxplot()
+```
+
+## Interpretación
+
+lifeExp presenta menor dispersión. gdpPercap presenta alta asimetría y valores atípicos.
+
+# Coeficiente de Variación
+
+```{r}
+cv <- function(x) sd(x)/mean(x)
+
+cv(data_97$lifeExp)
+cv(data_97$gdpPercap)
+```
+
+## Interpretación
+
+gdpPercap tiene mayor variabilidad relativa.
+
+# Comparación por Continente
+
+```{r}
+data_97 %>%
+  group_by(continent) %>%
+  summarise(
+    media_lifeExp = mean(lifeExp),
+    media_gdp = mean(gdpPercap)
+  )
+```
+
+## Interpretación
+
+África presenta los valores más bajos, Europa los más altos y Asia mayor variabilidad.
+
+# Conclusión
+
+La esperanza de vida es más estable entre países, mientras que el PIB per cápita presenta alta desigualdad.

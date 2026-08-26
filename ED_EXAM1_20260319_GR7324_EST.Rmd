@@ -1,0 +1,199 @@
+---
+title: "Examen 1 Estadística descriptiva Parte II"
+author: "Docente"
+date: "2026-03-19"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Debe incorporar los elementos necesarios en el código para poderlo ejecutar.  No olvide quitar el simbolo '#'. 
+
+
+# Parte II Punto 1
+
+
+```{r}
+
+## Distribución Binomial
+#a) P(25 <= X <= 35)
+n <-050
+p <-0.55
+
+pbinom(35, n, p)-pbinom(24, n, p)
+
+## Distribución Geométrica 
+#b)Falla componente con p=0.04 P(T<=10)
+p <-0.04 
+
+pgeom(9,p)
+
+## Distribución Poisson
+#c)18 clientes hora P(maximo 2c en 10 mins)
+
+lambda <-18*(10/60)
+
+ppois(2, lambda)
+
+```
+
+# Parte II Punto 2
+
+```{r}
+library(tidyverse)
+library(MASS) # Acá se encuentra el dataset
+library(knitr)
+
+cereal <- as_tibble(UScereal)  
+
+cereal <- cereal[, c("mfr", "calories", "protein", "shelf")]
+```
+
+
+
+Se tiene un conjunto de datos llamado UScereal, que contiene la lista de 68 marcas de cereales con su información nutricional. Se toman algunas variables para analizarlas. La descripción de cada variable esta en la siguiente tabla. 
+
+
+| Variable       | Descripción                                                                                   |
+|----------------|-----------------------------------------------------------------------------------------------|
+| `Name`         | Nombre del cereal.                                                                            |
+| `mfr`          | Fabricante del cereal. Valores posibles: G = General Mills, K = Kellogg's, N = Nabisco, P = Post, Q = Quaker Oats, R = Ralston Purina, A = American Home Food Products. |
+| `calories`     | Número de calorías por porción.                                                               |
+| `protein`      | Gramos de proteína por porción.                                                               |
+| `shelf`        | Posición en la estantería: 1 = abajo, 2 = medio, 3 = arriba.           
+
+Sobre este conjunto de datos responda 
+
+
+##  a) Diagramas pastel y barras
+
+```{r}
+# Diagrama pastel 'base'
+tabla_abs <- table(cereal$mfr)
+tabla_abs
+
+pie(tabla_abs, labels = names(tabla_abs), main = "Diagrama Circular - Fabricante")
+
+# Diagrama pastel ggplot
+
+frecuencia <- cereal %>%  group_by(mfr) %>%   summarise(n = n())
+
+ggplot(frecuencia, aes(x = "", y = n, fill = mfr )) +
+  geom_bar(stat = "identity", width = 1) +
+  coord_polar("y") +
+  labs(title = " Diagrama circular de Fabricante ", y = "", x = "") +
+  theme_void()
+
+
+# Diagrama barras 'base'
+tabla_shelf <- table(cereal$shelf)
+
+barplot(tabla_shelf, main = "Diagrama de barras - Posicion en estanteria",
+        ylab = "Frecuencia", col = "steelblue", border = "white")
+
+# Diagrama barras 'ggplot'
+frec_shelf <- cereal %>% group_by(shelf) %>% summarise(n = n())
+
+ggplot(frec_shelf, aes(x = factor(shelf), y = n, fill = factor(shelf))) +
+  geom_bar(stat = "identity") +
+  labs(title = "Posicion en estanteria", x = "Estanteria (1=abajo, 2=medio, 3=arriba)", y = "Frecuencia") +
+  theme_minimal()
+
+
+```
+## b) Histograma 
+
+
+```{r}
+#regla de Sturges manual
+
+n <- length(cereal$calories)
+k <- ceiling(1 + log2(n))
+n
+rango <- max(cereal$calories) - min(cereal$calories)
+ancho_bin <- rango / k
+
+limite_inferior <- min(cereal$calories)
+limites <- seq(from = limite_inferior, by = ancho_bin, length.out = k + 1)
+
+# Histograma 'base'
+
+hist(cereal$calories, breaks = limites, main = "Histograma de Calorias",  xlab = "Calorias por porcion", col = "lightgreen", border = "black")
+
+
+# Histograma 'ggplot'
+
+ggplot(cereal, aes(x = calories)) +
+  geom_histogram(bins = k, fill = "steelblue", color = "black") +
+  labs(title = "Histograma de calorias", x = "Calorias", y = "Frecuencia")
+
+
+```
+
+
+## c) Medidas de tendencia central y dispersión
+
+
+```{r punto_2c }
+
+cv <- function(x) sd(x, na.rm = TRUE) / mean(x, na.rm = TRUE) * 100
+
+## Variable 1
+
+m_protein <- cereal %>%
+  summarise(
+    media  = mean(protein, na.rm = TRUE),
+   mediana = median(protein, na.rm = TRUE),
+    varianza = var(protein,na.rm = TRUE), 
+    sd = sd(protein, na.rm = TRUE),
+    rango = max(protein, na.rm = TRUE) - min(protein, na.rm = TRUE),
+    CV = cv(protein)
+  ) 
+m_protein
+
+
+## variable 2
+
+m_calories  <- cereal %>%
+  summarise(
+    media  = mean(calories, na.rm = TRUE),
+   mediana = median(calories, na.rm = TRUE),
+    varianza = var(calories,na.rm = TRUE), 
+    sd = sd(calories, na.rm = TRUE),
+    rango = max(calories, na.rm = TRUE) - min(protein, na.rm = TRUE),
+    CV = cv(calories)
+  ) 
+ m_calories
+
+
+
+
+```
+
+
+## d) Diagrama de Caja   
+
+
+```{r}
+# Diagrama de caja en 'base'
+
+boxplot(cereal$protein,
+        main = "boxplot de proteina por porcion",
+        ylab = "gramos de proteina")
+
+
+# Diagrama de caja en 'ggplot'
+
+
+ggplot(cereal, aes(y = protein)) +
+ geom_boxplot() +
+  labs(title = "Diagrama de caja - Protein", y = "Gramos de proteina") + 
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.title.x = element_blank())
+
+
+
+```
